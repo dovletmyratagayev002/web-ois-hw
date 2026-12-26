@@ -6,6 +6,8 @@ class Club(BaseModel):
 
     id: int
     name: str
+    slug: str
+    description: str
 
 
 class Room(BaseModel):
@@ -80,6 +82,7 @@ class Participant(BaseModel):
     email: str
     created_at: AwareDatetime
 
+
 class UserRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -87,6 +90,7 @@ class UserRead(BaseModel):
     email: str
     full_name: str
     role: str
+
 
 class RegisterRequest(BaseModel):
     email: EmailStr = Field(examples=["new.student@tsu.ru"])
