@@ -1,4 +1,4 @@
-from pydantic import AwareDatetime, BaseModel, EmailStr, Field, model_validator, ConfigDict
+from pydantic import AwareDatetime, BaseModel, ConfigDict, EmailStr, Field, model_validator
 
 
 class Club(BaseModel):
@@ -30,7 +30,6 @@ class EventBase(BaseModel):
 class EventCreate(EventBase):
     @model_validator(mode="after")
     def check_time_order(self):
-        # BR-7: окончание позже начала
         if self.ends_at <= self.starts_at:
             raise ValueError("Время окончания должно быть позже времени начала")
         return self
@@ -61,6 +60,7 @@ class EventPage(BaseModel):
 class ErrorResponse(BaseModel):
     detail: str = Field(examples=["Мероприятие не найдено"])
 
+
 class RegistrationRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -71,11 +71,19 @@ class RegistrationRead(BaseModel):
     created_at: AwareDatetime
 
 
+class MyRegistrationItem(BaseModel):
+    event_id: int
+    title: str
+    starts_at: AwareDatetime
+    room: str
+
+
 class Participant(BaseModel):
     user_id: int
     full_name: str
     email: str
     created_at: AwareDatetime
+
 
 class UserRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -85,11 +93,18 @@ class UserRead(BaseModel):
     full_name: str
     role: str
 
+
 class RegisterRequest(BaseModel):
     email: EmailStr = Field(examples=["new.student@tsu.ru"])
     full_name: str = Field(min_length=2, max_length=200, examples=["Иванов Иван"])
     password: str = Field(min_length=15, max_length=128, examples=["correct password"])
 
+
 class LoginRequest(BaseModel):
     email: str = Field(examples=["new.student@tsu.ru"])
     password: str = Field(examples=["correct password"])
+
+
+class PasswordChangeRequest(BaseModel):
+    old_password: str = Field(examples=["old correct password"])
+    new_password: str = Field(min_length=15, max_length=128, examples=["new very strong password"])
