@@ -14,6 +14,7 @@ from wtforms import SelectField
 from app.db import SessionLocal, engine
 from app.models import AuthSession, Club, Event, Registration, Room, User
 from app.security import SESSION_TTL, new_session_token, token_digest, verify_password
+from app.live import notify_seats
 
 SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-not-a-secret")
 
@@ -110,11 +111,13 @@ class EventAdmin(ModelView, model=Event):
 
     async def _set_status(self, request: Request, new_status: str) -> RedirectResponse:
         pks = [pk for pk in request.query_params.get("pks", "").split(",") if pk]
+        allowed_from = ("pending", "published") if new_status == "cancelled" else ("pending",)
         with SessionLocal() as session:
             for pk in pks:
                 event = session.get(Event, int(pk))
-                if event is not None and event.status == "pending":
+                if event is not None and event.status in allowed_from:
                     event.status = new_status
+                    notify_seats(session, event.id)
                     audit_log.info(
                         "audit action=%s identity=event pk=%s user_id=%s",
                         new_status, pk, get_current_user_id(request),
@@ -129,6 +132,10 @@ class EventAdmin(ModelView, model=Event):
     @action(name="reject", label="Отклонить", confirmation_message="Отклонить выбранные мероприятия?")
     async def reject(self, request: Request) -> RedirectResponse:
         return await self._set_status(request, "rejected")
+
+    @action(name="cancel", label="Отменить", confirmation_message="Отменить выбранные мероприятия?")
+    async def cancel(self, request: Request) -> RedirectResponse:
+        return await self._set_status(request, "cancelled")
 
 
 class ClubAdmin(ModelView, model=Club):
