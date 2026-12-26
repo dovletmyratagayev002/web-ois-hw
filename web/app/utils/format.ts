@@ -3,6 +3,13 @@ const TIME_ZONE = 'Asia/Tomsk'
 const dayMonth = new Intl.DateTimeFormat('ru-RU', { timeZone: TIME_ZONE, day: 'numeric', month: 'long' })
 const weekday = new Intl.DateTimeFormat('ru-RU', { timeZone: TIME_ZONE, weekday: 'short' })
 const hourMinute = new Intl.DateTimeFormat('ru-RU', { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit' })
+const isoDateTomsk = new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE })
+const time24Tomsk = new Intl.DateTimeFormat('en-GB', {
+  timeZone: TIME_ZONE,
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+})
 const plural = new Intl.PluralRules('ru-RU')
 
 export function formatDate(iso: string): string {
@@ -12,6 +19,19 @@ export function formatDate(iso: string): string {
 
 export function formatTimeRange(startIso: string, endIso: string): string {
   return `${hourMinute.format(new Date(startIso))}–${hourMinute.format(new Date(endIso))}`
+}
+
+export function formatDateTime(iso: string): string {
+  const date = new Date(iso)
+  return `${dayMonth.format(date)}, ${hourMinute.format(date)}`
+}
+
+export function splitTomskIso(iso: string): { date: string, time: string } {
+  const d = new Date(iso)
+  return {
+    date: isoDateTomsk.format(d),
+    time: time24Tomsk.format(d),
+  }
 }
 
 export function seatsLabel(free: number): string {
